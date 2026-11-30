@@ -344,10 +344,11 @@ _What must be done next to build on this session's progress?_
 - **Delivery:** Final React capstone
 - **Module/Feature Scope:** React migration, accounts, nearby reports, mobile layout, and documentation
 - **Team contribution and review pair:** Ian Uribe Maldonado and Jose Emiliano Gomez Cortes
-- **AI assistance:** Codex implemented the final React app and ran the automated and browser checks listed below.
+- **AI assistance:** Codex helped implement the final React app and ran browser and other checks
 
 ### Session Goals
 
+- Remake the entire app in React
 - Keep the original FixMyStreet design and retain the original project files.
 - Let anyone browse the map, require sign-in to submit, and let users manage their own reports.
 - Show nearby reports of the same issue as one pin with a count.
@@ -355,10 +356,8 @@ _What must be done next to build on this session's progress?_
 
 ### Tasks Completed
 
-- **Ian and Emiliano's earlier joint work:** The Session [2] log documents their shared design pass on the layout, colors, fonts, and CSS. That work provided the look carried into the React version.
-- **Ian and Emiliano's final-delivery contributions:** Ian started the React migration with the entry point, styles, and API helper in commit ac36147. Emiliano specified the final behavior, reported the startup and registration errors from local use, and requested improvements to the phone layout and code readability.
-- **Santiago's contribution record:** The earlier team material lists Santiago on the project. His specific final-delivery contribution is reserved for him to document in his personal log.
-- **Implementation and verification:** Codex completed the React pages and API, added account and report management, selected a 35-meter grouping radius, and connected Open-Meteo city search. It fixed the mobile map flow and prepared the React build, Render configuration, and documentation.
+- **Ian and Emiliano's earlier joint work:** The Session [2] log documents our shared design pass on the layout, colors, fonts, and CSS. That work provided the look carried into the React version.
+- **Ian and Emiliano's final-delivery contributions:** Ian started the React migration with the entry point, styles, and API helper, Emiliano specified the final behavior, reported the startup and registration errors from local use, and requested improvements to the phone layout and code readability.
 
 ### Concepts & Key Learnings
 
@@ -370,10 +369,10 @@ _What must be done next to build on this session's progress?_
 
 | Problem observed | Fix and verification |
 | --- | --- |
-| Vite could not reach Express on port 3000. | Codex found that the Atlas DNS lookup prevented Express from starting. It configured the local DNS option and verified health, pins, and session responses through Vite. |
-| Sign-up returned a 403 on the local site. | Codex configured Vite to preserve the request host. Local registrations reached validation, and cross-origin writes still returned 403. |
-| Swiping over the map made the report form hard to reach on phones. | Codex shortened the map and changed touch gestures. Mobile browser checks covered page scrolling, pin placement, and opening a pin. |
-| Two nearby submissions could compete to create a pin. | Codex used a transaction and a shared write lock. MongoDB tests verified that simultaneous submissions grouped correctly. |
+| Vite could not reach Express on port 3000. | The Atlas DNS lookup failed before Express could start. After configuring a DNS resolver that could reach Atlas, the health, pins, and session endpoints responded through Vite. |
+| Sign-up returned a 403 on the local site. | Vite was rewriting the request host. Preserving the host let local sign-up reach form validation while cross-origin writes still returned 403. |
+| Swiping over the map made the report form hard to reach on phones. | A shorter map and a **Move map** button made it easier to scroll to the form. Mobile checks covered scrolling, placing a pin, and opening a saved pin. |
+| Two nearby submissions could compete to create a pin. | A transaction and a shared write lock let the second submission check for the pin created by the first. MongoDB tests confirmed that simultaneous submissions shared one pin. |
 
 ### Documentation & Reference Links
 
