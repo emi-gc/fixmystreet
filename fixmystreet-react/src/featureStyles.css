@@ -1,0 +1,137 @@
+/* Keep the new map controls and account pages in the original color palette. */
+.account-card {
+    max-width: 600px;
+}
+
+.place-search,
+.map-message {
+    color: #f4f8fb;
+}
+
+.place-search a {
+    color: #ffe09a;
+}
+
+.place-search-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.5rem;
+}
+
+.place-search-field,
+.place-results {
+    width: min(100%, 370px);
+}
+
+.map-message {
+    margin: 0.75rem 0 0;
+}
+
+.map-frame {
+    position: relative;
+}
+
+.map-frame .street-map {
+    isolation: isolate;
+}
+
+.map-actions {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+    max-width: calc(100% - 4rem);
+}
+
+.map-actions .btn {
+    box-shadow: 0 1px 4px #172a3a66;
+}
+
+.map-gesture-button {
+    display: none;
+}
+
+@media (max-width: 767.98px), (pointer: coarse) {
+    /* Keep controls above the map on narrow or touch screens. */
+    .map-actions {
+        position: static;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        max-width: none;
+        margin-bottom: 0.5rem;
+    }
+}
+
+@media (pointer: coarse) {
+    .map-gesture-button {
+        display: block;
+    }
+
+    .map-actions .btn {
+        min-height: 44px;
+    }
+}
+
+.leaflet-tooltip.pin-count {
+    color: #172a3a;
+    font-weight: 700;
+    border-color: #cfe3e5;
+    background-color: #f4f8fb;
+}
+
+.pin-reports {
+    margin: 0;
+    padding-left: 1.25rem;
+    overflow-wrap: anywhere;
+}
+
+.pin-reports li + li {
+    margin-top: 0.5rem;
+}
+
+.report-description {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 767.98px), (max-height: 500px) and (pointer: coarse) {
+    .place-search-form {
+        flex-wrap: nowrap;
+    }
+
+    .place-search-field {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .place-results button {
+        overflow-wrap: anywhere;
+    }
+
+    .place-search-form .btn,
+    .place-search-form .form-control,
+    .report-actions .btn,
+    .report-form-card .form-select,
+    .report-form-card .form-control,
+    .page-card .btn,
+    .page-card .form-control {
+        min-height: 44px;
+    }
+
+    .report-actions {
+        flex-direction: column;
+    }
+
+    .street-map .leaflet-popup-content {
+        max-width: calc(100vw - 5.75rem);
+        max-height: 28svh;
+        overflow: auto;
+        overflow-wrap: anywhere;
+    }
+}
