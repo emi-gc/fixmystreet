@@ -336,3 +336,52 @@ _What must be done next to build on this session's progress?_
 
 - Add a "Reports near you" feature so no duplicates exist.
 - Polish the database integration
+
+## Session [7] Log Entry
+
+### Session Overview
+
+- **Date:** [2026-11-30]
+- **Module/Feature Scope:** Start porting to react and pin grouping
+- **Est. Time Invested:** 4 hours
+- **Active Developers:** Ian Uribe & Emiliano Gomez
+- **AI Assistance:** Codex guidance for translating from node to react.
+
+### Session Goals
+
+- [x] Start changing the project to react.
+- [x] Investigate how should we structure the project.
+- [x] Investigate and implement pin grouping on the map.
+- [x] Add a login to the website.
+
+### Tasks Completed
+
+- [x] **Item 1:** After investigation, implemented the harvesine formula for grouping pins.
+- [x] **Item 2:** Created a new folder to install the react project inside the same repo.
+- [x] **Item 3:** Rewrote the pages and the App.js to .jsx so that when building the react project, we have the same pages as before.
+- [x] **Item 4:** Created different routes for the authentication, place searching and report submitting functions.
+- [x] **Item 5:** Ported and created the models for saving information to the database.
+
+### Concepts & Key Learnings
+
+- **Harvesine Formula:** Learned how to calculate the geographical distance between two coordinates (latitude and longitude). This allows the application to determine which report pins are close enough to be grouped together on the map, improving map readability when multiple reports are nearby.
+
+- **Database Models:** Learned how to create models that define how information is structured and stored in the database. This makes it easier to organize reports, users, and other information while keeping data consistent.
+
+- **React:** Learned how to structure a React project by separating the application into different pages and components.
+
+### Systematic Bug & Error Tracker
+
+- **Original behavior:** The Haversine formula was calculating distances incorrectly, causing pins that were close together to remain separate, while some pins farther apart were grouped together.
+- **Change:** Corrected the distance calculation and reviewed how latitude and longitude values were converted and passed into the formula. Adjusted the grouping threshold to ensure pins were grouped based on their actual geographical distance.
+- **Verification:** Tested pins with identical coordinates, pins within the grouping radius, and pins outside the radius. Confirmed that nearby reports were grouped correctly and distant reports remained separate.
+
+### Documentation & Reference Links
+
+- Harvesine formula [https://en-wikipedia-org.translate.goog/wiki/Haversine_formula?_x_tr_sl=en&_x_tr_tl=es&_x_tr_hl=es&_x_tr_pto=tc]
+- React project structure [Last 4 classes of the semester and asked chatGPT]
+
+### Next Horizon Actions
+
+- Keep adding more of the functionality to the react project.
+- Add a login check for making a report.
