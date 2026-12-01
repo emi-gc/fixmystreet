@@ -8,7 +8,7 @@ async function startServer() {
     const production = process.env.NODE_ENV === "production";
     const sessionSecret = process.env.SESSION_SECRET;
     const port = Number(process.env.PORT || 3000);
-    // Render handles HTTPS before forwarding requests to Express.
+    // Render handles HTTPS before forwarding requests to Express. this fixed the logout thing that was happenign i hate this
     const defaultProxyHops = production && process.env.RENDER === "true" ? 1 : 0;
     const trustProxy = Number(process.env.TRUST_PROXY || defaultProxyHops);
     const pinRadius = getPinRadius();
