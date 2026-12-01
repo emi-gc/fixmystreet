@@ -20,10 +20,16 @@ I will continue coding and trying harder, and hope to become a better dev with t
 
 ## Final React Delivery
 
-**Reflection draft for Emiliano to review and personalize**
+This was definitely the hardest part of the project for me, as I hadn't fully understood react, how it worked,
+how it interacted with itself and how to fully integrate it. To be honest, I had to look up a lot of tutorials and for AI to assist me on how
+it works. Other things I had to learn were the account making process and I wanted to implement a feature that made it so when you
+want to make a report in a specific spot that already has one, instead of making it next to the existing one it just adds it. That was
+unexpectedly difficult and I had to use math and the earth's radius to calculate meters.
+I still have long ways to go to really do this by memory, I can't imagine working in this field, it all seems convoluted and weird. 
+This class and this project were most definitely a challenge and as I write this, I hope I am able to explain myself properly on thursday.
 
-In the earlier version, I worked on the design, mobile navigation, and map controls. For this delivery, I asked to keep that design while adding accounts and grouping reports about the same problem. I ran into an API connection error and a sign-up error during local use. I also flagged the layout on phones and asked for a simpler code structure. Codex completed the React implementation and fixed the issues I reported.
-
-For the presentation, I want to be able to explain how to tell whether an error comes from the page, the API, or the database. The sign-up issue is a concrete example. The form was able to send a request, but the development proxy changed the host before the API checked it.
-
-**Personal detail to add:** Write two or three sentences about a step you handled yourself and what you learned from it. If you and Ian tested or reviewed a feature together, name the feature and say what each person checked.
+I still feel lost at times when I look at the monumental codebase, I forget what things do and I have to study properly for this, but
+I am proud of myself and my wonderful teammates for the work we all did. With that being said, I am also thankful for everything I learnt
+over the past semester and I hope if I ever have to face being a web dev I feel more prepared and can defend myself.
+Thats all i can write im so tired D:
+thank you teacher
