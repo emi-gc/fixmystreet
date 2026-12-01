@@ -8,7 +8,9 @@ async function startServer() {
     const production = process.env.NODE_ENV === "production";
     const sessionSecret = process.env.SESSION_SECRET;
     const port = Number(process.env.PORT || 3000);
-    const trustProxy = Number(process.env.TRUST_PROXY || 0);
+    // Render handles HTTPS before forwarding requests to Express.
+    const defaultProxyHops = production && process.env.RENDER === "true" ? 1 : 0;
+    const trustProxy = Number(process.env.TRUST_PROXY || defaultProxyHops);
     const pinRadius = getPinRadius();
     const publicUrl = process.env.APP_ORIGIN || process.env.RENDER_EXTERNAL_URL;
     const appOrigin = publicUrl ? new URL(publicUrl).origin : undefined;
