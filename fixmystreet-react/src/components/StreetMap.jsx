@@ -86,12 +86,17 @@ export default function StreetMap({ selectedPoint, userPoint, view, onSelect, al
     onSelect(center.lat, center.lng);
   }
 
+  let movementLabel = "Move map";
+  if (movingMap) {
+    movementLabel = "Done moving";
+  }
+
   return (
     <>
       <div className="map-frame">
         <div className="map-actions">
           <button className="map-gesture-button btn btn-light btn-sm" type="button" onClick={() => setMovingMap(!movingMap)}>
-            {movingMap ? "Done moving" : "Move map"}
+            {movementLabel}
           </button>
           {allowPicking && (
             <button className="btn btn-light btn-sm" type="button" onClick={placePinAtCenter}>Place pin at map center</button>
@@ -106,21 +111,28 @@ export default function StreetMap({ selectedPoint, userPoint, view, onSelect, al
               setTileError(Array.from(tiles).some((tile) => tile.complete && tile.naturalWidth === 0));
             } }} />
           <MapActions view={view} allowPicking={allowPicking} onSelect={onSelect} movingMap={movingMap} />
-          {pins.map((pin) => (
-            <Marker key={pin.id} icon={pinIcon} position={[pin.location.latitude, pin.location.longitude]}
-              alt={`${pin.issueType}, ${pin.reportCount} ${pin.reportCount === 1 ? "report" : "reports"}`}>
-              {pin.reportCount > 1 && <Tooltip permanent direction="right" className="pin-count">{pin.reportCount} reports</Tooltip>}
-              <Popup maxHeight={240}>
-                <strong>{pin.issueType}</strong>
-                <p className="mb-2">{pin.reportCount} {pin.reportCount === 1 ? "report" : "reports"}</p>
-                <ul className="pin-reports">
-                  {pin.reports.map((report) => (
-                    <li key={report.id}>{report.description}<small className="d-block text-secondary">{new Date(report.createdAt).toLocaleDateString()}</small></li>
-                  ))}
-                </ul>
-              </Popup>
-            </Marker>
-          ))}
+          {pins.map((pin) => {
+            let reportLabel = "reports";
+            if (pin.reportCount === 1) {
+              reportLabel = "report";
+            }
+            const countLabel = `${pin.reportCount} ${reportLabel}`;
+            return (
+              <Marker key={pin.id} icon={pinIcon} position={[pin.location.latitude, pin.location.longitude]}
+                alt={`${pin.issueType}, ${countLabel}`}>
+                {pin.reportCount > 1 && <Tooltip permanent direction="right" className="pin-count">{countLabel}</Tooltip>}
+                <Popup maxHeight={240}>
+                  <strong>{pin.issueType}</strong>
+                  <p className="mb-2">{countLabel}</p>
+                  <ul className="pin-reports">
+                    {pin.reports.map((report) => (
+                      <li key={report.id}>{report.description}<small className="d-block text-secondary">{new Date(report.createdAt).toLocaleDateString()}</small></li>
+                    ))}
+                  </ul>
+                </Popup>
+              </Marker>
+            );
+          })}
           {userPoint && (
             <CircleMarker center={[userPoint.latitude, userPoint.longitude]} radius={9}
               pathOptions={{ color: "white", weight: 3, fillColor: "#287ff0", fillOpacity: 1 }}>

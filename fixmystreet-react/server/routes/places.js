@@ -5,7 +5,10 @@ export function placeRoutes(limiter, fetchPlaces = fetch) {
     const router = Router();
 
     router.get("/", limiter, async (req, res) => {
-        const search = typeof req.query.q === "string" ? req.query.q.trim() : "";
+        let search = "";
+        if (typeof req.query.q === "string") {
+            search = req.query.q.trim();
+        }
         if (search.length < 2 || search.length > 80) {
             throw new HttpError(400, "Enter a place name or postal code between 2 and 80 characters.");
         }

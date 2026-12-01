@@ -29,18 +29,36 @@ export function sessionMiddleware(secret, production) {
 export async function startSession(req, user) {
     // Change the session ID during sign-in and wait for MongoDB to save it.
     await new Promise((resolve, reject) => {
-        req.session.regenerate((error) => error ? reject(error) : resolve());
+        req.session.regenerate((error) => {
+            if (error) {
+                reject(error);
+            } else {
+                resolve();
+            }
+        });
     });
     req.session.userId = user._id.toString();
     req.session.userVersion = user.sessionVersion;
     await new Promise((resolve, reject) => {
-        req.session.save((error) => error ? reject(error) : resolve());
+        req.session.save((error) => {
+            if (error) {
+                reject(error);
+            } else {
+                resolve();
+            }
+        });
     });
 }
 
 export async function endSession(req, res, production) {
     await new Promise((resolve, reject) => {
-        req.session.destroy((error) => error ? reject(error) : resolve());
+        req.session.destroy((error) => {
+            if (error) {
+                reject(error);
+            } else {
+                resolve();
+            }
+        });
     });
     res.clearCookie(cookieName, cookieSettings(production));
 }

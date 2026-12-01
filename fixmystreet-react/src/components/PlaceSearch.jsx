@@ -22,12 +22,21 @@ export default function PlaceSearch({ onChoosePlace }) {
       // Search only when the form is submitted, so typing sends no requests.
       const result = await apiRequest(`/places?q=${encodeURIComponent(name)}`);
       setPlaces(result.places);
-      setMessage(result.places.length ? "Choose a result to move the map." : "No places found. Try another city name.");
+      if (result.places.length) {
+        setMessage("Choose a result to move the map.");
+      } else {
+        setMessage("No places found. Try another city name.");
+      }
     } catch (requestError) {
       setError(requestError.message);
     } finally {
       setBusy(false);
     }
+  }
+
+  let searchLabel = "Search";
+  if (busy) {
+    searchLabel = "Searching…";
   }
 
   return (
@@ -38,7 +47,7 @@ export default function PlaceSearch({ onChoosePlace }) {
           <input id="place-search" name="query" type="search" className="form-control"
             placeholder="e.g. Guadalajara" maxLength={80} required />
         </div>
-        <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Searching…" : "Search"}</button>
+        <button type="submit" className="btn btn-primary" disabled={busy}>{searchLabel}</button>
       </form>
       <small className="d-block mt-2">Search by <a href="https://open-meteo.com/en/docs/geocoding-api">Open-Meteo</a>. Place data by <a href="https://www.geonames.org/">GeoNames</a>.</small>
       {message && <p className="mb-1 mt-2" role="status">{message}</p>}

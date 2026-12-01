@@ -58,9 +58,14 @@ app.post("/reports", async (req, res) => {
     ) {
       return res.status(400).send("Issue type, description, and your location are required.");
     }
+    let savedIssueType = issueType;
+    if (issueType === "Other") {
+      savedIssueType = customIssueType;
+    }
+
     //create the report in the database
     await Report.create({
-      issueType: issueType === "Other" ? customIssueType : issueType,
+      issueType: savedIssueType,
       description: description.trim(),
       location: {
         latitude: parsedLatitude,

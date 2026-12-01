@@ -75,12 +75,24 @@ export default function MapPage({ user, checkingSession, onSessionExpired }) {
     }
   }
 
+  let draftPin = null;
+  let locationDot = null;
+  if (user) {
+    draftPin = selectedPoint;
+    locationDot = userPoint;
+  }
+
+  let submitLabel = "Submit report";
+  if (saving) {
+    submitLabel = "Submitting…";
+  }
+
   return (
     <main>
       <section className="main-map-section" aria-label="Street issues map">
         <div className="main-map-container">
           <PlaceSearch onChoosePlace={(place) => setView({ latitude: place.latitude, longitude: place.longitude, zoom: 14 })} />
-          <StreetMap selectedPoint={user ? selectedPoint : null} userPoint={user ? userPoint : null}
+          <StreetMap selectedPoint={draftPin} userPoint={locationDot}
             view={view} allowPicking={Boolean(user) && !saving && !locating} onSelect={choosePoint} />
         </div>
       </section>
@@ -125,7 +137,7 @@ export default function MapPage({ user, checkingSession, onSessionExpired }) {
                   </div>
                   <p className="form-text mb-3" role="status">{locationStatus}</p>
                   <div className="report-actions d-flex flex-wrap gap-2">
-                    <button type="submit" className="btn btn-primary" disabled={locating}>{saving ? "Submitting…" : "Submit report"}</button>
+                    <button type="submit" className="btn btn-primary" disabled={locating}>{submitLabel}</button>
                     <button type="button" className="btn btn-outline-primary" disabled={locating} onClick={useLocation}>Use my location</button>
                     <button type="button" className="btn btn-outline-secondary" disabled={!selectedPoint || locating} onClick={removePin}>Remove pin</button>
                   </div>

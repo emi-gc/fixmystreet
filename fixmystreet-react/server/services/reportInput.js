@@ -6,7 +6,10 @@ export function normalizeIssueType(text) {
 }
 
 export function readDescription(value) {
-    const description = typeof value === "string" ? value.trim() : "";
+    let description = "";
+    if (typeof value === "string") {
+        description = value.trim();
+    }
     if (!description || description.length > 500) {
         throw new HttpError(400, "Enter a description between 1 and 500 characters.");
     }
@@ -32,7 +35,10 @@ export function readReportInput(body) {
     };
 
     if (issueType === "Other") {
-        const otherIssue = typeof body.otherIssue === "string" ? normalizeIssueType(body.otherIssue) : "";
+        let otherIssue = "";
+        if (typeof body.otherIssue === "string") {
+            otherIssue = normalizeIssueType(body.otherIssue);
+        }
         if (!otherIssue || otherIssue.length > 60) {
             throw new HttpError(400, "Enter an issue type between 1 and 60 characters.");
         }

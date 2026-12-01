@@ -59,7 +59,12 @@ export default function MyReportsPage({ onSessionExpired }) {
         setReports((current) => current.filter((report) => report.id !== id));
         setMessage("Report removed.");
       } else {
-        setReports((current) => current.map((report) => report.id === id ? data.report : report));
+        setReports((current) => current.map((report) => {
+          if (report.id === id) {
+            return data.report;
+          }
+          return report;
+        }));
         setMessage("Report updated.");
       }
       setAction(null);
@@ -69,6 +74,51 @@ export default function MyReportsPage({ onSessionExpired }) {
     } finally {
       setBusy(false);
     }
+  }
+
+  function renderReportDetails(report) {
+    const isSelected = action?.reportId === report.id;
+    if (isSelected && action.type === "edit") {
+      return (
+        <form onSubmit={(event) => updateReport(event, report.id)}>
+          <label className="form-label" htmlFor="updated-description">Description</label>
+          <textarea id="updated-description" name="description" className="form-control mb-2" rows={3}
+            defaultValue={report.description} maxLength={500} disabled={busy} required />
+          <div className="d-flex flex-wrap gap-2">
+            <button type="submit" className="btn btn-primary btn-sm" disabled={busy}>Save report</button>
+            <button type="button" className="btn btn-outline-secondary btn-sm" disabled={busy} onClick={cancelAction}>Cancel</button>
+          </div>
+        </form>
+      );
+    }
+
+    let buttons;
+    if (isSelected && action.type === "remove") {
+      buttons = (
+        <>
+          <p className="small mb-2">Remove this report from its public pin?</p>
+          <div className="d-flex flex-wrap gap-2">
+            <button type="button" className="btn btn-danger btn-sm" disabled={busy}
+              onClick={() => saveReportChange(report.id, { method: "DELETE" })}>Remove report</button>
+            <button type="button" className="btn btn-outline-secondary btn-sm" disabled={busy} onClick={cancelAction}>Cancel</button>
+          </div>
+        </>
+      );
+    } else {
+      buttons = (
+        <div className="d-flex flex-wrap gap-2">
+          <button type="button" className="btn btn-outline-primary btn-sm" disabled={busy} onClick={() => chooseAction("edit", report.id)}>Edit</button>
+          <button type="button" className="btn btn-outline-danger btn-sm" disabled={busy} onClick={() => chooseAction("remove", report.id)}>Remove</button>
+        </div>
+      );
+    }
+
+    return (
+      <>
+        <p className="report-description mb-2">{report.description}</p>
+        {buttons}
+      </>
+    );
   }
 
   return (
@@ -86,36 +136,7 @@ export default function MyReportsPage({ onSessionExpired }) {
             <li key={report.id} className="report-item border-top py-3">
               <h2 className="h5 mt-0 mb-1">{report.otherIssue || report.issueType}</h2>
               <p className="text-secondary small mb-2">Reported {new Date(report.createdAt).toLocaleDateString()}</p>
-              {action?.reportId === report.id && action.type === "edit" ? (
-                <form onSubmit={(event) => updateReport(event, report.id)}>
-                  <label className="form-label" htmlFor="updated-description">Description</label>
-                  <textarea id="updated-description" name="description" className="form-control mb-2" rows={3}
-                    defaultValue={report.description} maxLength={500} disabled={busy} required />
-                  <div className="d-flex flex-wrap gap-2">
-                    <button type="submit" className="btn btn-primary btn-sm" disabled={busy}>Save report</button>
-                    <button type="button" className="btn btn-outline-secondary btn-sm" disabled={busy} onClick={cancelAction}>Cancel</button>
-                  </div>
-                </form>
-              ) : (
-                <>
-                  <p className="report-description mb-2">{report.description}</p>
-                  {action?.reportId === report.id && action.type === "remove" ? (
-                    <>
-                      <p className="small mb-2">Remove this report from its public pin?</p>
-                      <div className="d-flex flex-wrap gap-2">
-                        <button type="button" className="btn btn-danger btn-sm" disabled={busy}
-                          onClick={() => saveReportChange(report.id, { method: "DELETE" })}>Remove report</button>
-                        <button type="button" className="btn btn-outline-secondary btn-sm" disabled={busy} onClick={cancelAction}>Cancel</button>
-                      </div>
-                    </>
-                  ) : (
-                    <div className="d-flex flex-wrap gap-2">
-                      <button type="button" className="btn btn-outline-primary btn-sm" disabled={busy} onClick={() => chooseAction("edit", report.id)}>Edit</button>
-                      <button type="button" className="btn btn-outline-danger btn-sm" disabled={busy} onClick={() => chooseAction("remove", report.id)}>Remove</button>
-                    </div>
-                  )}
-                </>
-              )}
+              {renderReportDetails(report)}
             </li>
           ))}
         </ul>

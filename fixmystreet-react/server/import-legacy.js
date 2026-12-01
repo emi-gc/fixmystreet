@@ -24,16 +24,23 @@ async function importLegacyReports() {
         const legacyReports = source.db.collection("reports").find({}).sort({ createdAt: 1, _id: 1 });
         for await (const record of legacyReports) {
             const legacyId = record._id;
-            const issue = typeof record.issueType === "string" ? normalizeIssueType(record.issueType) : "";
-            const description = typeof record.description === "string" ? record.description.trim() : "";
+            let issue = "";
+            if (typeof record.issueType === "string") {
+                issue = normalizeIssueType(record.issueType);
+            }
+            let description = "";
+            if (typeof record.description === "string") {
+                description = record.description.trim();
+            }
             if (!mongoose.isObjectIdOrHexString(legacyId) || !issue || !description
                 || !record.location || !isLocationValid(record.location)) {
                 skipped++;
                 continue;
             }
-            const createdAt = record.createdAt instanceof Date
-                ? record.createdAt
-                : new mongoose.Types.ObjectId(legacyId).getTimestamp();
+            let createdAt = record.createdAt;
+            if (!(createdAt instanceof Date)) {
+                createdAt = new mongoose.Types.ObjectId(legacyId).getTimestamp();
+            }
             const fields = { legacyId, description, location: record.location, createdAt };
             if (issueTypes.includes(issue) && issue !== "Other") {
                 fields.issueType = issue;

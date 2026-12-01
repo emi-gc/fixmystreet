@@ -9,7 +9,29 @@ export function AuthPage({ register = false, onSignedIn }) {
   const navigate = useNavigate();
   const returnTo = location.state?.returnTo;
   const allowedPages = ["/map", "/account", "/my-reports"];
-  const heading = register ? "Create an account" : "Sign in";
+  let heading = "Sign in";
+  let authPath = "/auth/login";
+  let passwordAutocomplete = "current-password";
+  let passwordHelpId;
+  let passwordMinLength;
+  let alternatePrompt = "New to FixMyStreet? ";
+  let alternatePath = "/register";
+  let alternateLabel = "Create an account";
+  if (register) {
+    heading = "Create an account";
+    authPath = "/auth/register";
+    passwordAutocomplete = "new-password";
+    passwordHelpId = "password-help";
+    passwordMinLength = 8;
+    alternatePrompt = "Already have an account? ";
+    alternatePath = "/login";
+    alternateLabel = "Sign in";
+  }
+
+  let submitLabel = heading;
+  if (busy) {
+    submitLabel = "Please wait…";
+  }
 
   async function submit(event) {
     event.preventDefault();
@@ -17,13 +39,17 @@ export function AuthPage({ register = false, onSignedIn }) {
     setBusy(true);
     setError("");
     try {
-      const result = await apiRequest(register ? "/auth/register" : "/auth/login", {
+      const result = await apiRequest(authPath, {
         method: "POST",
         body: fields
       });
       onSignedIn(result.user);
       // Only known app routes are valid return destinations.
-      navigate(allowedPages.includes(returnTo) ? returnTo : "/account", { replace: true });
+      if (allowedPages.includes(returnTo)) {
+        navigate(returnTo, { replace: true });
+      } else {
+        navigate("/account", { replace: true });
+      }
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -51,16 +77,16 @@ export function AuthPage({ register = false, onSignedIn }) {
             </div>
             <div className="mb-3">
               <label className="form-label" htmlFor="auth-password">Password</label>
-              <input className="form-control" id="auth-password" name="password" type="password" autoComplete={register ? "new-password" : "current-password"}
-                aria-describedby={register ? "password-help" : undefined} minLength={register ? 8 : undefined} maxLength={72} required />
+              <input className="form-control" id="auth-password" name="password" type="password" autoComplete={passwordAutocomplete}
+                aria-describedby={passwordHelpId} minLength={passwordMinLength} maxLength={72} required />
               {register && <div id="password-help" className="form-text">Use at least 8 characters.</div>}
             </div>
-            <button className="btn btn-primary" type="submit">{busy ? "Please wait…" : heading}</button>
+            <button className="btn btn-primary" type="submit">{submitLabel}</button>
           </fieldset>
         </form>
         <p className="mb-0 mt-4">
-          {register ? "Already have an account? " : "New to FixMyStreet? "}
-          <Link to={register ? "/login" : "/register"} state={{ returnTo }}>{register ? "Sign in" : "Create an account"}</Link>
+          {alternatePrompt}
+          <Link to={alternatePath} state={{ returnTo }}>{alternateLabel}</Link>
         </p>
       </div>
     </main>

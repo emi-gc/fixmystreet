@@ -45,22 +45,32 @@ export function createApp({ sessionSecret, appOrigin, production, trustProxy, pi
         app.set("trust proxy", trustProxy);
     }
 
+    let upgradeInsecureRequests = null;
+    let strictTransportSecurity = false;
+    if (production) {
+        upgradeInsecureRequests = [];
+        strictTransportSecurity = undefined;
+    }
+
     app.use(helmet({
         contentSecurityPolicy: {
             directives: {
                 imgSrc: ["'self'", "data:", "https://tile.openstreetmap.org"],
                 styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
                 fontSrc: ["'self'", "https://fonts.gstatic.com"],
-                upgradeInsecureRequests: production ? [] : null
+                upgradeInsecureRequests
             }
         },
-        strictTransportSecurity: production ? undefined : false,
+        strictTransportSecurity,
         referrerPolicy: { policy: "strict-origin-when-cross-origin" }
     }));
 
     app.get("/api/health", (req, res) => {
-        const ready = mongoose.connection.readyState === 1;
-        res.status(ready ? 200 : 503).json({ status: ready ? "ok" : "unavailable" });
+        if (mongoose.connection.readyState === 1) {
+            res.status(200).json({ status: "ok" });
+        } else {
+            res.status(503).json({ status: "unavailable" });
+        }
     });
 
     const session = sessionMiddleware(sessionSecret, production);

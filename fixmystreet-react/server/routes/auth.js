@@ -9,7 +9,10 @@ const hashRounds = 12;
 const emptyAccountHash = hash("no sign-in account", hashRounds);
 
 function readName(value) {
-    const name = typeof value === "string" ? value.trim() : "";
+    let name = "";
+    if (typeof value === "string") {
+        name = value.trim();
+    }
     if (name.length < 2 || name.length > 60) {
         throw new HttpError(400, "Enter a name between 2 and 60 characters.");
     }
@@ -17,7 +20,10 @@ function readName(value) {
 }
 
 function readEmail(value) {
-    const email = typeof value === "string" ? value.trim().toLowerCase() : "";
+    let email = "";
+    if (typeof value === "string") {
+        email = value.trim().toLowerCase();
+    }
     if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         throw new HttpError(400, "Enter a valid email address.");
     }
@@ -44,7 +50,11 @@ export function authRoutes(production) {
 
     router.get("/me", async (req, res) => {
         const user = await readSessionUser(req);
-        res.json({ user: user ? publicUser(user) : null });
+        if (user) {
+            res.json({ user: publicUser(user) });
+        } else {
+            res.json({ user: null });
+        }
     });
 
     router.post("/register", async (req, res) => {
@@ -85,8 +95,14 @@ export function authRoutes(production) {
             throw new HttpError(401, "Sign in again to update your account.");
         }
         const body = req.body ?? {};
-        const name = body.name === undefined ? account.name : readName(body.name);
-        const email = body.email === undefined ? account.email : readEmail(body.email);
+        let name = account.name;
+        if (body.name !== undefined) {
+            name = readName(body.name);
+        }
+        let email = account.email;
+        if (body.email !== undefined) {
+            email = readEmail(body.email);
+        }
         const hasNewPassword = body.newPassword !== undefined && body.newPassword !== "";
         const credentialsChanged = email !== account.email || hasNewPassword;
         const updates = { $set: { name } };

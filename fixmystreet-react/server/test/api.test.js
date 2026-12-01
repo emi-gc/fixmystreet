@@ -12,9 +12,12 @@ const firstAccount = { name: "Test Reporter One", email: "one@example.test", pas
 const secondAccount = { name: "Test Reporter Two", email: "two@example.test", password };
 const location = { latitude: 20.6742, longitude: -103.4386 };
 
-test("accounts, grouped reports, place search and concurrent writes work with MongoDB", {
-    skip: mongoUri ? false : "Set TEST_MONGODB_URI to run the API test against a replica set."
-}, async () => {
+let skip = false;
+if (!mongoUri) {
+    skip = "Set TEST_MONGODB_URI to run the API test against a replica set.";
+}
+
+test("accounts, grouped reports, place search and concurrent writes work with MongoDB", { skip }, async () => {
     // A fresh, randomly named database keeps the test away from application data.
     const testDatabase = `fixmystreet_test_${randomBytes(6).toString("hex")}`;
     let server;
@@ -45,9 +48,13 @@ test("accounts, grouped reports, place search and concurrent writes work with Mo
             if (cookie) headers.Cookie = cookie;
             if (origin) headers.Origin = origin;
             const response = await fetch(base + path, { method, headers, body: JSON.stringify(body) });
+            let data = null;
+            if (response.status !== 204) {
+                data = await response.json();
+            }
             return {
                 status: response.status,
-                data: response.status === 204 ? null : await response.json(),
+                data,
                 setCookie: response.headers.get("set-cookie")
             };
         }

@@ -9,6 +9,18 @@ export default function SiteLayout({ user, children }) {
         setMenuOpen(false);
     }
 
+    let menuClass = "collapse navbar-collapse";
+    if (menuOpen) {
+        menuClass += " show";
+    }
+
+    let accountPath = "/login";
+    let accountLabel = "Sign in";
+    if (user) {
+        accountPath = "/account";
+        accountLabel = "My account";
+    }
+
     return (
         <>
             <nav className="navbar navbar-expand-lg" aria-label="Main navigation">
@@ -24,13 +36,13 @@ export default function SiteLayout({ user, children }) {
                     >
                         <span className="navbar-toggler-icon" />
                     </button>
-                    <div className={menuOpen ? "collapse navbar-collapse show" : "collapse navbar-collapse"} id="mainNavbar">
+                    <div className={menuClass} id="mainNavbar">
                         <div className="navbar-nav ms-auto">
                             <NavLink className="nav-link" to="/" end onClick={closeMenu}>Home</NavLink>
                             <NavLink className="nav-link" to="/map" onClick={closeMenu}>Map</NavLink>
                             <NavLink className="nav-link" to="/about" onClick={closeMenu}>About</NavLink>
-                            <NavLink className="nav-link" to={user ? "/account" : "/login"} onClick={closeMenu}>
-                                {user ? "My account" : "Sign in"}
+                            <NavLink className="nav-link" to={accountPath} onClick={closeMenu}>
+                                {accountLabel}
                             </NavLink>
                         </div>
                     </div>

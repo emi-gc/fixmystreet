@@ -31,7 +31,10 @@ export function findNearestPin(pins, location, radius) {
 }
 
 export function getPinRadius(value = process.env.PIN_RADIUS_METERS) {
-    const radius = Number(value === undefined || value === "" ? 35 : value);
+    let radius = 35;
+    if (value !== undefined && value !== "") {
+        radius = Number(value);
+    }
     if (!Number.isFinite(radius) || radius < 20 || radius > 50) {
         throw new Error("PIN_RADIUS_METERS must be between 20 and 50.");
     }
