@@ -123,6 +123,7 @@ _What did the AI get wrong or omit? What manual changes did you make to integrat
 
 ### 1. High-Level Goal
 
+
 - **Move the existing pages to React:** Keep the home page, map, colors, images, and responsive navigation.
 - **Add accounts and save reports:** Let visitors see the map and require sign-in to submit, edit, or remove reports.
 - **Group nearby reports and add city search:** Show one marker for a nearby matching problem while preserving each submission.
