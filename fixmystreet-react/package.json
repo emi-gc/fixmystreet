@@ -11,7 +11,8 @@
     "build": "next build",
     "start": "node server/index.js",
     "test": "node --test \"server/test/*.test.js\"",
-    "import:legacy": "node server/import-legacy.js"
+    "import:legacy": "node server/import-legacy.js",
+    "demo:race": "node server/race-demo.js"
   },
   "dependencies": {
     "@next/env": "^16.5.0",
