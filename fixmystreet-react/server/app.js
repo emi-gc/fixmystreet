@@ -35,13 +35,8 @@ function limitRequests(limit, message, skip) {
     });
 }
 
-export function createApp({ sessionSecret, appOrigin, production, trustProxy, pinRadius, fetchPlaces, handlePage }) {
-    const app = express();
-    app.disable("x-powered-by");
-    if (trustProxy) {
-        app.set("trust proxy", trustProxy);
-    }
-
+// Helmet headers. Production adds the HTTPS-only rules.
+function createSecurityHeaders(production) {
     let upgradeInsecureRequests = null;
     let strictTransportSecurity = false;
     if (production) {
@@ -49,7 +44,7 @@ export function createApp({ sessionSecret, appOrigin, production, trustProxy, pi
         strictTransportSecurity = undefined;
     }
 
-    const securityHeaders = helmet({
+    return helmet({
         contentSecurityPolicy: {
             directives: {
                 // Next.js adds this nonce to its inline hydration scripts.
@@ -67,6 +62,16 @@ export function createApp({ sessionSecret, appOrigin, production, trustProxy, pi
         strictTransportSecurity,
         referrerPolicy: { policy: "strict-origin-when-cross-origin" }
     });
+}
+
+export function createApp({ sessionSecret, appOrigin, production, trustProxy, pinRadius, fetchPlaces, handlePage }) {
+    const app = express();
+    app.disable("x-powered-by");
+    if (trustProxy) {
+        app.set("trust proxy", trustProxy);
+    }
+
+    const securityHeaders = createSecurityHeaders(production);
     app.use((req, res, next) => {
         res.locals.scriptNonce = randomBytes(16).toString("base64");
         securityHeaders(req, res, next);
