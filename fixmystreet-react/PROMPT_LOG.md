@@ -204,3 +204,35 @@ _What did the AI get wrong or omit? What manual changes did you make to integrat
 - [ ] I can show what Render builds and which file it starts.
 - [ ] I can explain why a missing session or a 403 points to different checks.
 - [ ] I can describe my own contribution and identify the work Codex implemented.
+
+## Week [5] Log Entry
+
+**Developer:** Santiago de la Torre Zamudio
+**AI assistant:** Claude
+
+### 1. High-Level Goal
+
+Make the server layer (part 3: `server/index.js`, `server/services/session.js`, `server/services/pins.js`) easier to read without changing how it behaves.
+
+### 2. The Interaction Log
+
+- Asked Claude to split the project into three parts by layer and to explain the server, data-integrity and deploy part.
+- Asked for readability changes in that part, checked against the existing tests.
+
+### 3. The Human Audit & Modifications
+
+- `session.js`: replaced three copies of the same callback-to-promise wrapper with one `callSession` helper that uses `util.promisify`.
+- `index.js`: moved environment parsing and validation out of `startServer` into `readConfig`, so `startServer` only shows the startup order.
+- `pins.js`: rewrote the `writePins` comment to state the race condition and how the shared write lock prevents it.
+- Verified: sign-in rotates the session ID, a signed-in session persists, logout clears it, `npm test` passes, and the server still refuses a short `SESSION_SECRET`.
+
+### 4. Integration & Learnings
+
+- express-session's `regenerate`, `save` and `destroy` take callbacks. `promisify` turns each into a promise, so the sign-in flow reads top to bottom.
+- `regenerate` replaces `req.session`, so the helper looks up `req.session` on every call instead of keeping the old object.
+
+### 5. Oral Defense Self-Check
+
+- [ ] I can explain why two simultaneous reports of the same issue end up on one pin.
+- [ ] I can explain why the app refuses to start without a replica set.
+- [ ] I can explain why the session ID changes at sign-in.
