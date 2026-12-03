@@ -1,11 +1,16 @@
+"use client";
+
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import StreetMap from "../components/StreetMap.jsx";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import BrowserMap from "../components/BrowserMap.jsx";
+import { useSession } from "../components/SessionProvider.jsx";
 import PlaceSearch from "../components/PlaceSearch.jsx";
 import { apiRequest } from "../api.js";
 import { issueTypes } from "../../shared/issueTypes.js";
 
-export default function MapPage({ user, checkingSession, onSessionExpired }) {
+export default function MapPage() {
+  const { user, setUser, checkingSession, sessionError, checkSession } = useSession();
   const [selectedPoint, setSelectedPoint] = useState(null);
   const [userPoint, setUserPoint] = useState(null);
   const [view, setView] = useState(null);
@@ -14,7 +19,7 @@ export default function MapPage({ user, checkingSession, onSessionExpired }) {
   const [locating, setLocating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const navigate = useNavigate();
+  const router = useRouter();
 
   function choosePoint(latitude, longitude) {
     setSelectedPoint({ latitude, longitude });
@@ -22,7 +27,7 @@ export default function MapPage({ user, checkingSession, onSessionExpired }) {
     setError("");
   }
 
-  function useLocation() {
+  function locateUser() {
     if (!navigator.geolocation) {
       setLocationStatus("Location is unavailable in this browser. Pick a spot on the map to place a pin.");
       return;
@@ -62,10 +67,11 @@ export default function MapPage({ user, checkingSession, onSessionExpired }) {
         method: "POST",
         body: { ...fields, ...selectedPoint }
       });
-      navigate("/report-submitted", { state: { merged: result.merged, reportCount: result.pin.reportCount }, replace: true });
+      const confirmation = new URLSearchParams({ count: result.pin.reportCount, merged: result.merged ? "1" : "0" });
+      router.replace("/report-submitted?" + confirmation);
     } catch (requestError) {
       if (requestError.status === 401) {
-        onSessionExpired();
+        setUser(null);
         setError("Your session ended. Sign in to submit a report.");
       } else {
         setError(requestError.message);
@@ -92,7 +98,7 @@ export default function MapPage({ user, checkingSession, onSessionExpired }) {
       <section className="main-map-section" aria-label="Street issues map">
         <div className="main-map-container">
           <PlaceSearch onChoosePlace={(place) => setView({ latitude: place.latitude, longitude: place.longitude, zoom: 14 })} />
-          <StreetMap selectedPoint={draftPin} userPoint={locationDot}
+          <BrowserMap selectedPoint={draftPin} userPoint={locationDot}
             view={view} allowPicking={Boolean(user) && !saving && !locating} onSelect={choosePoint} />
         </div>
       </section>
@@ -103,12 +109,17 @@ export default function MapPage({ user, checkingSession, onSessionExpired }) {
             <h1 className="h2 mb-4">Submit a problem</h1>
             {error && <p className="alert alert-danger" role="alert">{error}</p>}
             {checkingSession && <p className="mb-0" role="status">Checking your session…</p>}
-            {!checkingSession && !user && (
+            {sessionError && (
+              <p className="alert alert-danger" role="alert">
+                {sessionError} <button type="button" className="btn btn-light btn-sm" onClick={() => checkSession()}>Retry</button>
+              </p>
+            )}
+            {!checkingSession && !sessionError && !user && (
               <>
                 <p>Sign in to place a pin and track your reports.</p>
                 <div className="report-actions d-flex flex-wrap gap-2">
-                  <Link className="btn btn-primary" to="/login" state={{ returnTo: "/map" }}>Sign in</Link>
-                  <Link className="btn btn-outline-primary" to="/register" state={{ returnTo: "/map" }}>Create account</Link>
+                  <Link className="btn btn-primary" href="/login?returnTo=/map">Sign in</Link>
+                  <Link className="btn btn-outline-primary" href="/register?returnTo=/map">Create account</Link>
                 </div>
               </>
             )}
@@ -138,7 +149,7 @@ export default function MapPage({ user, checkingSession, onSessionExpired }) {
                   <p className="form-text mb-3" role="status">{locationStatus}</p>
                   <div className="report-actions d-flex flex-wrap gap-2">
                     <button type="submit" className="btn btn-primary" disabled={locating}>{submitLabel}</button>
-                    <button type="button" className="btn btn-outline-primary" disabled={locating} onClick={useLocation}>Use my location</button>
+                    <button type="button" className="btn btn-outline-primary" disabled={locating} onClick={locateUser}>Use my location</button>
                     <button type="button" className="btn btn-outline-secondary" disabled={!selectedPoint || locating} onClick={removePin}>Remove pin</button>
                   </div>
                 </fieldset>

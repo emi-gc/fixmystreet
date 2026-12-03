@@ -1,16 +1,13 @@
 import express from "express";
+import { randomBytes } from "node:crypto";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
 import mongoose from "mongoose";
-import { fileURLToPath } from "node:url";
 import { handleError, HttpError } from "./errors.js";
 import { authRoutes } from "./routes/auth.js";
 import { placeRoutes } from "./routes/places.js";
 import { reportRoutes } from "./routes/reports.js";
 import { sessionMiddleware } from "./services/session.js";
-
-const builtSite = fileURLToPath(new URL("../dist", import.meta.url));
-const browserEntry = fileURLToPath(new URL("../dist/index.html", import.meta.url));
 
 function sameOrigin(appOrigin) {
     return (req, res, next) => {
@@ -38,7 +35,7 @@ function limitRequests(limit, message, skip) {
     });
 }
 
-export function createApp({ sessionSecret, appOrigin, production, trustProxy, pinRadius, fetchPlaces }) {
+export function createApp({ sessionSecret, appOrigin, production, trustProxy, pinRadius, fetchPlaces, handlePage }) {
     const app = express();
     app.disable("x-powered-by");
     if (trustProxy) {
@@ -52,9 +49,15 @@ export function createApp({ sessionSecret, appOrigin, production, trustProxy, pi
         strictTransportSecurity = undefined;
     }
 
-    app.use(helmet({
+    const securityHeaders = helmet({
         contentSecurityPolicy: {
             directives: {
+                // Next.js adds this nonce to its inline hydration scripts.
+                scriptSrc: [
+                    "'self'",
+                    (req, res) => "'nonce-" + res.locals.scriptNonce + "'",
+                    ...(!production ? ["'unsafe-eval'"] : [])
+                ],
                 imgSrc: ["'self'", "data:", "https://tile.openstreetmap.org"],
                 styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
                 fontSrc: ["'self'", "https://fonts.gstatic.com"],
@@ -63,7 +66,16 @@ export function createApp({ sessionSecret, appOrigin, production, trustProxy, pi
         },
         strictTransportSecurity,
         referrerPolicy: { policy: "strict-origin-when-cross-origin" }
-    }));
+    });
+    app.use((req, res, next) => {
+        res.locals.scriptNonce = randomBytes(16).toString("base64");
+        securityHeaders(req, res, next);
+    });
+
+    app.use("/api", (req, res, next) => {
+        res.set("Cache-Control", "no-store");
+        next();
+    });
 
     app.get("/api/health", (req, res) => {
         if (mongoose.connection.readyState === 1) {
@@ -79,10 +91,6 @@ export function createApp({ sessionSecret, appOrigin, production, trustProxy, pi
     const reportLimiter = limitRequests(30, "Too many report changes. Try again in a minute.", skipReads);
     const searchLimiter = limitRequests(30, "Too many searches. Try again in a minute.");
 
-    app.use("/api", (req, res, next) => {
-        res.set("Cache-Control", "no-store");
-        next();
-    });
     app.use("/api", sameOrigin(appOrigin));
     app.use("/api", express.json({ limit: "16kb" }));
     app.use("/api/auth", authLimiter, session, authRoutes(production));
@@ -93,9 +101,12 @@ export function createApp({ sessionSecret, appOrigin, production, trustProxy, pi
         res.status(404).json({ error: "API route not found." });
     });
 
-    app.use(express.static(builtSite));
-    // React Router handles every page URL when the visitor refreshes or opens a bookmark.
-    app.get("/{*page}", (req, res) => res.sendFile(browserEntry));
+    if (handlePage) {
+        app.use((req, res) => {
+            req.headers["content-security-policy"] = res.get("Content-Security-Policy");
+            return handlePage(req, res);
+        });
+    }
 
     // Express forwards thrown errors from async routes here.
     app.use(handleError);

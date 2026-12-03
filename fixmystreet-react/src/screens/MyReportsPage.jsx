@@ -1,8 +1,12 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { apiRequest } from "../api.js";
+"use client";
 
-export default function MyReportsPage({ onSessionExpired }) {
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { apiRequest } from "../api.js";
+import { useSession } from "../components/SessionProvider.jsx";
+
+export default function MyReportsPage() {
+  const { setUser } = useSession();
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -19,7 +23,7 @@ export default function MyReportsPage({ onSessionExpired }) {
       const data = await apiRequest("/reports/mine", { signal });
       setReports(data.reports);
     } catch (requestError) {
-      if (requestError.status === 401) onSessionExpired();
+      if (requestError.status === 401) setUser(null);
       if (requestError.name !== "AbortError") setLoadError(requestError.message);
     } finally {
       if (!signal?.aborted) setLoading(false);
@@ -69,7 +73,7 @@ export default function MyReportsPage({ onSessionExpired }) {
       }
       setAction(null);
     } catch (requestError) {
-      if (requestError.status === 401) onSessionExpired();
+      if (requestError.status === 401) setUser(null);
       setError(requestError.message);
     } finally {
       setBusy(false);
@@ -141,8 +145,8 @@ export default function MyReportsPage({ onSessionExpired }) {
           ))}
         </ul>
         <div className="d-flex flex-wrap gap-2 mt-3">
-          <Link to="/map" className="btn btn-primary">Go to map</Link>
-          <Link to="/account" className="btn btn-outline-secondary">My account</Link>
+          <Link href="/map" className="btn btn-primary">Go to map</Link>
+          <Link href="/account" className="btn btn-outline-secondary">My account</Link>
         </div>
       </div>
     </main>

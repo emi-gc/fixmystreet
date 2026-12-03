@@ -8,7 +8,7 @@ body {
     background-color: #1a4161;
 }
 
-/* React mounts the navigation, page and footer inside this root element. */
+/* The layout keeps the footer at the bottom on short pages. */
 #root {
     min-height: 100vh;
     min-height: 100svh;

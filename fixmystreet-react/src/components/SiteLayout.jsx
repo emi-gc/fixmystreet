@@ -1,7 +1,13 @@
-import { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+"use client";
 
-export default function SiteLayout({ user, children }) {
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useSession } from "./SessionProvider.jsx";
+
+export default function SiteLayout({ children }) {
+    const { user } = useSession();
+    const pathname = usePathname();
     const [menuOpen, setMenuOpen] = useState(false);
 
     // On small screens, a link click closes the menu after changing pages.
@@ -21,11 +27,18 @@ export default function SiteLayout({ user, children }) {
         accountLabel = "My account";
     }
 
+    const navLinks = [
+        { href: "/", label: "Home" },
+        { href: "/map", label: "Map" },
+        { href: "/about", label: "About" },
+        { href: accountPath, label: accountLabel }
+    ];
+
     return (
         <>
             <nav className="navbar navbar-expand-lg" aria-label="Main navigation">
                 <div className="container">
-                    <Link className="navbar-brand" to="/" onClick={closeMenu}>📍FixMyStreet</Link>
+                    <Link className="navbar-brand" href="/" onClick={closeMenu}>📍FixMyStreet</Link>
                     <button
                         className="navbar-toggler"
                         type="button"
@@ -38,12 +51,16 @@ export default function SiteLayout({ user, children }) {
                     </button>
                     <div className={menuClass} id="mainNavbar">
                         <div className="navbar-nav ms-auto">
-                            <NavLink className="nav-link" to="/" end onClick={closeMenu}>Home</NavLink>
-                            <NavLink className="nav-link" to="/map" onClick={closeMenu}>Map</NavLink>
-                            <NavLink className="nav-link" to="/about" onClick={closeMenu}>About</NavLink>
-                            <NavLink className="nav-link" to={accountPath} onClick={closeMenu}>
-                                {accountLabel}
-                            </NavLink>
+                            {navLinks.map(({ href, label }) => {
+                                const active = pathname === href;
+                                return (
+                                    <Link key={href} href={href} onClick={closeMenu}
+                                        className={active ? "nav-link active" : "nav-link"}
+                                        aria-current={active ? "page" : undefined}>
+                                        {label}
+                                    </Link>
+                                );
+                            })}
                         </div>
                     </div>
                 </div>
@@ -56,19 +73,19 @@ export default function SiteLayout({ user, children }) {
                 <div className="container py-4">
                     <div className="row gy-3 align-items-center">
                         <div className="col-md-5">
-                            <Link className="footer-brand" to="/">📍 FixMyStreet</Link>
+                            <Link className="footer-brand" href="/">📍 FixMyStreet</Link>
                             <p className="mb-0 mt-2">Helping communities report and follow local street issues.</p>
                         </div>
                         <div className="col-md-4">
                             <nav className="footer-links" aria-label="Footer navigation">
-                                <Link to="/">Home</Link>
-                                <Link to="/map">Map</Link>
-                                <Link to="/about">About</Link>
-                                <Link to="/contact">Contact</Link>
+                                <Link href="/">Home</Link>
+                                <Link href="/map">Map</Link>
+                                <Link href="/about">About</Link>
+                                <Link href="/contact">Contact</Link>
                             </nav>
                         </div>
                         <div className="col-md-3 text-md-end">
-                            <Link className="footer-policy" to="/privacy">Privacy &amp; accessibility</Link>
+                            <Link className="footer-policy" href="/privacy">Privacy &amp; accessibility</Link>
                             <p className="mb-0 mt-2">&copy; 2026 FixMyStreet</p>
                         </div>
                     </div>

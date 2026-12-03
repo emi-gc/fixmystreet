@@ -22,9 +22,6 @@ export function handleError(error, req, res, next) {
     if (error.status === 413) {
         return res.status(413).json({ error: "The request was too large." });
     }
-    if (error.code === "ENOENT" && !req.path.startsWith("/api/")) {
-        return res.status(404).send("Run npm run build or start the Vite development server.");
-    }
     console.error(`Request failed: ${req.method} ${req.path}`, error.name, error.code || "");
     return res.status(500).json({ error: "Something went wrong. Please try again." });
 }

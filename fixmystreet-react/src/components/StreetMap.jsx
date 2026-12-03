@@ -8,7 +8,7 @@ import { apiRequest } from "../api.js";
 
 const defaultCenter = [20.6742, -103.4386];
 const pinIcon = icon({
-  iconUrl: pinImage, iconRetinaUrl: pinImageRetina, shadowUrl: pinShadow,
+  iconUrl: pinImage.src, iconRetinaUrl: pinImageRetina.src, shadowUrl: pinShadow.src,
   iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34],
   tooltipAnchor: [16, -28], shadowSize: [41, 41]
 });

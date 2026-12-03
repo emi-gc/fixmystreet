@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import Link from "next/link";
 
 // Each item contains the text and image used to build one card.
 const steps = [
@@ -27,7 +27,7 @@ export default function HomePage({ children }) {
                     <div className="hero-content">
                         <h1>Build a Better City Together</h1>
                         <p>Report issues in your community and help create a safer, cleaner and more accessible city for everyone.</p>
-                        <Link to="/map" className="btn btn-primary">Get Started</Link>
+                        <Link href="/map" className="btn btn-primary">Get Started</Link>
                     </div>
                 </div>
             </section>

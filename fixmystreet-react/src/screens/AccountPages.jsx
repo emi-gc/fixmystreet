@@ -1,14 +1,19 @@
-import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { apiRequest } from "../api.js";
+"use client";
 
-export function AuthPage({ register = false, onSignedIn }) {
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { apiRequest } from "../api.js";
+import { useSession } from "../components/SessionProvider.jsx";
+
+const allowedReturnPages = ["/map", "/account", "/my-reports"];
+
+export function AuthPage({ register = false, returnTo }) {
+  const { setUser } = useSession();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const location = useLocation();
-  const navigate = useNavigate();
-  const returnTo = location.state?.returnTo;
-  const allowedPages = ["/map", "/account", "/my-reports"];
+  const router = useRouter();
+  const destination = allowedReturnPages.includes(returnTo) ? returnTo : "/account";
   let heading = "Sign in";
   let authPath = "/auth/login";
   let passwordAutocomplete = "current-password";
@@ -43,13 +48,8 @@ export function AuthPage({ register = false, onSignedIn }) {
         method: "POST",
         body: fields
       });
-      onSignedIn(result.user);
-      // Only known app routes are valid return destinations.
-      if (allowedPages.includes(returnTo)) {
-        navigate(returnTo, { replace: true });
-      } else {
-        navigate("/account", { replace: true });
-      }
+      setUser(result.user);
+      router.replace(destination);
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -86,18 +86,18 @@ export function AuthPage({ register = false, onSignedIn }) {
         </form>
         <p className="mb-0 mt-4">
           {alternatePrompt}
-          <Link to={alternatePath} state={{ returnTo }}>{alternateLabel}</Link>
+          <Link href={{ pathname: alternatePath, query: { returnTo: destination } }}>{alternateLabel}</Link>
         </p>
       </div>
     </main>
   );
 }
 
-export function AccountPage({ user, onUserChange, onSessionExpired }) {
+export function AccountPage() {
+  const { user, setUser } = useSession();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const navigate = useNavigate();
 
   async function updateProfile(event) {
     event.preventDefault();
@@ -112,10 +112,10 @@ export function AccountPage({ user, onUserChange, onSessionExpired }) {
       });
       // Clear password inputs after a successful save.
       form.reset();
-      onUserChange(result.user);
+      setUser(result.user);
       setMessage("Your account changes were saved.");
     } catch (requestError) {
-      if (requestError.status === 401) onSessionExpired();
+      if (requestError.status === 401) setUser(null);
       setError(requestError.message);
     } finally {
       setBusy(false);
@@ -128,8 +128,7 @@ export function AccountPage({ user, onUserChange, onSessionExpired }) {
     setMessage("");
     try {
       await apiRequest("/auth/logout", { method: "POST" });
-      onUserChange(null);
-      navigate("/login", { replace: true });
+      setUser(null);
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -169,7 +168,7 @@ export function AccountPage({ user, onUserChange, onSessionExpired }) {
           </fieldset>
         </form>
         <div className="d-flex flex-wrap gap-2 mt-4 border-top pt-4">
-          <Link className="btn btn-outline-primary" to="/my-reports">My reports</Link>
+          <Link className="btn btn-outline-primary" href="/my-reports">My reports</Link>
           <button className="btn btn-outline-secondary" type="button" disabled={busy} onClick={signOut}>Sign out</button>
         </div>
       </div>

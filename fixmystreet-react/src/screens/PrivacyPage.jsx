@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import Link from "next/link";
 
 export default function PrivacyPage() {
     return (
@@ -15,7 +15,7 @@ export default function PrivacyPage() {
 
                 <h2>Accessibility</h2>
                 <p>You can use Tab to move between links, buttons and form fields. Form fields have labels, and status messages are available to screen readers. You can also use your browser's zoom controls to make text larger.</p>
-                <p className="mb-0">If something is difficult to use, please let us know through our <Link to="/contact">contact page</Link>.</p>
+                <p className="mb-0">If something is difficult to use, please let us know through our <Link href="/contact">contact page</Link>.</p>
             </div>
         </main>
     );

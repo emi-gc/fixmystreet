@@ -1,14 +1,19 @@
-import "dotenv/config";
+import { createServer } from "node:http";
+import next from "next";
+import nextEnv from "@next/env";
 import mongoose from "mongoose";
 import { createApp } from "./app.js";
 import { connectDB } from "./db.js";
 import { getPinRadius } from "./services/distance.js";
 
 async function startServer() {
-    const production = process.env.NODE_ENV === "production";
+    const dev = process.argv.includes("--dev");
+    const production = !dev;
+    process.env.NODE_ENV = dev ? "development" : "production";
+    nextEnv.loadEnvConfig(process.cwd(), dev);
     const sessionSecret = process.env.SESSION_SECRET;
     const port = Number(process.env.PORT || 3000);
-    // Render handles HTTPS before forwarding requests to Express. this fixed the logout thing that was happenign i hate this
+    // Render forwards HTTPS requests through one trusted proxy.
     let defaultProxyHops = 0;
     if (production && process.env.RENDER === "true") {
         defaultProxyHops = 1;
@@ -32,12 +37,18 @@ async function startServer() {
     }
 
     await connectDB(process.env.MONGODB_URI);
-    const app = createApp({ sessionSecret, appOrigin, production, trustProxy, pinRadius });
-    let host = "127.0.0.1";
-    if (production) {
-        host = "0.0.0.0";
-    }
-    app.listen(port, host, () => {
+
+    const host = dev ? "127.0.0.1" : "0.0.0.0";
+    const server = createServer();
+    const site = next({ dev, hostname: host, port, httpServer: server });
+    await site.prepare();
+
+    const app = createApp({
+        sessionSecret, appOrigin, production, trustProxy, pinRadius,
+        handlePage: site.getRequestHandler()
+    });
+    server.on("request", app);
+    server.listen(port, host, () => {
         console.log(`FixMyStreet is running on port ${port} with a ${pinRadius} m grouping radius.`);
     });
 }
