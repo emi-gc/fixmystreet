@@ -341,46 +341,48 @@ _What must be done next to build on this session's progress?_
 
 ### Session Overview
 
-- **Delivery:** Final React capstone
-- **Module/Feature Scope:** React migration, accounts, nearby reports, mobile layout, and documentation
+- **Delivery:** Final Next.js capstone
+- **Module/Feature Scope:** Page routing, accounts, nearby reports, and the mobile map
 - **Team contribution and review pair:** Ian Uribe Maldonado and Jose Emiliano Gomez Cortes
-- **AI assistance:** Codex helped implement the final React app and ran browser and other checks
+- **AI assistance:** Codex helped implement and verify the app.
 
 ### Session Goals
 
-- Remake the entire app in React
-- Keep the original FixMyStreet design and retain the original project files.
-- Let anyone browse the map, require sign-in to submit, and let users manage their own reports.
-- Show nearby reports of the same issue as one pin with a count.
-- Make the map easier to use on phones and make the project easy to explain in the final presentation.
+- Build the FixMyStreet pages with the Next.js App Router and keep the team's original design.
+- Let anyone browse the map. Require sign-in to submit and manage reports.
+- Group nearby reports of the same issue into one pin with a count.
+- Make the map and report form easier to use on phones.
 
 ### Tasks Completed
 
-- **Ian and Emiliano's earlier joint work:** The Session [2] log documents our shared design pass on the layout, colors, fonts, and CSS. That work provided the look carried into the React version.
-- **Ian and Emiliano's final-delivery contributions:** Ian started the React migration with the entry point, styles, and API helper, Emiliano specified the final behavior, reported the startup and registration errors from local use, and requested improvements to the phone layout and code readability.
+- Put each URL in its own route under `src/app/` and shared the navigation, footer, and session state across pages.
+- Used the layout, colors, fonts, and CSS from Ian and Emiliano's shared design work in Session [2].
+- Served the pages and Express API from one Node.js process. Kept MongoDB for accounts, sessions, and reports.
+- Verified that users could register, sign in, place a pin, submit a report, and see it in My Reports.
 
 ### Concepts & Key Learnings
 
-- **React and Express:** React shows the form and sends a request. Express checks the signed-in user's session, validates the request, and saves the data in MongoDB.
-- **Pins and reports:** A pin is the marker on the map. A report is one submission. Two compatible reports can point to the same pin. A transaction keeps the pin and reports in sync during concurrent changes.
-- **Mobile map controls:** Swipes scroll the page until someone selects **Move map**. The controls sit above the map so the user can reach the markers.
+- **App Router:** A `page.jsx` file defines a page. For example, `src/app/map/page.jsx` serves `/map`. The root layout wraps each page with the shared navigation and footer.
+- **Browser-only map:** Leaflet needs the browser. The map loads on the client while Next.js can render the rest of the page on the server.
+- **Pins and reports:** A pin is a marker on the map. Each report is a separate submission. A transaction and a shared write lock keep the pin and its reports in sync when submissions arrive at the same time.
 
 ### Systematic Bug & Error Tracker
 
 | Problem observed | Fix and verification |
 | --- | --- |
-| Vite could not reach Express on port 3000. | The Atlas DNS lookup failed before Express could start. After configuring a DNS resolver that could reach Atlas, the health, pins, and session endpoints responded through Vite. |
-| Sign-up returned a 403 on the local site. | Vite was rewriting the request host. Preserving the host let local sign-up reach form validation while cross-origin writes still returned 403. |
-| Swiping over the map made the report form hard to reach on phones. | A shorter map and a **Move map** button made it easier to scroll to the form. Mobile checks covered scrolling, placing a pin, and opening a saved pin. |
-| Two nearby submissions could compete to create a pin. | A transaction and a shared write lock let the second submission check for the pin created by the first. MongoDB tests confirmed that simultaneous submissions shared one pin. |
+| Next.js warned that it found multiple lockfiles and selected the parent folder as the workspace root. | The repository keeps a separate package in the parent folder. Set the Turbopack root to the folder containing the Next.js app and reran the production build. The warning cleared. |
+| Next.js warned about smooth scrolling during page changes. | The shared CSS enabled smooth scrolling, so the root layout needed `data-scroll-behavior="smooth"` on the `html` element. Rerunning the browser workflow cleared the warning. |
+| An Atlas DNS lookup failed during local startup. | Configured a DNS resolver that could resolve the Atlas address. The MongoDB connection must be ready before the server can accept requests. The API and browser checks also ran against a temporary local replica set. |
+| Swiping over the map made the report form hard to reach on phones. | Shortened the map and added a **Move map** button so swipes can scroll the page until the user enables map movement. |
+| Two nearby submissions could compete to create a pin. | Used a transaction and a shared write lock so the second submission can see the first pin. The MongoDB integration test confirmed concurrent submissions shared one pin. |
 
 ### Documentation & Reference Links
 
-- The React project's PROMPT_LOG, CHANGE_LOG, and technical presentation guide cover the requests, changes, and code walkthrough.
-- Ian's first React migration commit is ac36147. The original Session [2] entry records the team's earlier shared design work.
+- The root README includes local setup, the project folder layout, and production commands.
+- Session [2] records the team's shared design work.
 
 ### Next Horizon Actions
 
-- [ ] **Ian and Emiliano together:** Walk through one report from the form to the database and back to the map. Add one example of what each person checked during the joint review.
-- [ ] **Ian and Emiliano together:** Review the deployment setup and confirm the React release URL before listing it as the final public version.
+- [ ] **Ian and Emiliano together:** Walk through one report from the form to the database and back to the map. Record what each person checked.
+- [ ] **Ian and Emiliano together:** Review the deployment setup and confirm the public release URL.
 - [ ] **Santiago:** Add a specific contribution and personal reflection from the final delivery.
