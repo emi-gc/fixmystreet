@@ -1,3 +1,4 @@
+import { promisify } from "node:util";
 import session from "express-session";
 import MongoStore from "connect-mongo";
 import mongoose from "mongoose";
@@ -26,40 +27,21 @@ export function sessionMiddleware(secret, production) {
     });
 }
 
+// express-session uses callbacks; this lets us await regenerate, save and destroy.
+function callSession(req, method) {
+    return promisify(req.session[method]).call(req.session);
+}
+
 export async function startSession(req, user) {
     // Change the session ID during sign-in and wait for MongoDB to save it.
-    await new Promise((resolve, reject) => {
-        req.session.regenerate((error) => {
-            if (error) {
-                reject(error);
-            } else {
-                resolve();
-            }
-        });
-    });
+    await callSession(req, "regenerate");
     req.session.userId = user._id.toString();
     req.session.userVersion = user.sessionVersion;
-    await new Promise((resolve, reject) => {
-        req.session.save((error) => {
-            if (error) {
-                reject(error);
-            } else {
-                resolve();
-            }
-        });
-    });
+    await callSession(req, "save");
 }
 
 export async function endSession(req, res, production) {
-    await new Promise((resolve, reject) => {
-        req.session.destroy((error) => {
-            if (error) {
-                reject(error);
-            } else {
-                resolve();
-            }
-        });
-    });
+    await callSession(req, "destroy");
     res.clearCookie(cookieName, cookieSettings(production));
 }
 
