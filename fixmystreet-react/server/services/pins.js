@@ -53,10 +53,10 @@ export async function listPins() {
     return pins.map((pin) => toPublicPin(pin, pin.reports));
 }
 
+// Every pin change writes this one document first, so two at once conflict and
+// MongoDB retries one. The retry then sees the pin the other created.
 function writePins(write) {
     return mongoose.connection.transaction(async (session) => {
-        // Both writers update this row first. MongoDB retries a competing transaction
-        // before it decides whether to reuse, create or remove a pin.
         await ReportLock.updateOne({ _id: "pin-writes" }, { $inc: { version: 1 } }, { session });
         return write(session);
     });
