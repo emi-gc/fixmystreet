@@ -6,25 +6,18 @@ import { createApp } from "./app.js";
 import { connectDB } from "./db.js";
 import { getPinRadius } from "./services/distance.js";
 
-async function startServer() {
-    const dev = process.argv.includes("--dev");
+// Read settings from the environment and stop early if any are missing or invalid.
+function readConfig(dev) {
     const production = !dev;
-    process.env.NODE_ENV = dev ? "development" : "production";
-    nextEnv.loadEnvConfig(process.cwd(), dev);
     const sessionSecret = process.env.SESSION_SECRET;
     const port = Number(process.env.PORT || 3000);
+
     // Render forwards HTTPS requests through one trusted proxy.
-    let defaultProxyHops = 0;
-    if (production && process.env.RENDER === "true") {
-        defaultProxyHops = 1;
-    }
+    const defaultProxyHops = production && process.env.RENDER === "true" ? 1 : 0;
     const trustProxy = Number(process.env.TRUST_PROXY || defaultProxyHops);
-    const pinRadius = getPinRadius();
+
     const publicUrl = process.env.APP_ORIGIN || process.env.RENDER_EXTERNAL_URL;
-    let appOrigin;
-    if (publicUrl) {
-        appOrigin = new URL(publicUrl).origin;
-    }
+    const appOrigin = publicUrl ? new URL(publicUrl).origin : undefined;
 
     if (!sessionSecret || sessionSecret.trim().length < 32) {
         throw new Error("Set SESSION_SECRET to a random value of at least 32 characters.");
@@ -35,6 +28,15 @@ async function startServer() {
     if (!Number.isInteger(trustProxy) || trustProxy < 0) {
         throw new Error("TRUST_PROXY must be a non-negative number of trusted proxy hops.");
     }
+
+    return { production, sessionSecret, port, trustProxy, appOrigin, pinRadius: getPinRadius() };
+}
+
+async function startServer() {
+    const dev = process.argv.includes("--dev");
+    process.env.NODE_ENV = dev ? "development" : "production";
+    nextEnv.loadEnvConfig(process.cwd(), dev);
+    const { production, sessionSecret, port, trustProxy, appOrigin, pinRadius } = readConfig(dev);
 
     await connectDB(process.env.MONGODB_URI);
 
