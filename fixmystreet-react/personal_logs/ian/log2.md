@@ -11,5 +11,3 @@ Slowly but surely i can feel my improvement over the course of this semester and
 In the earlier version, I worked on the interactive map, the report form, and the MongoDB connection. I also started the move to React with the entry point, styles, and API helper in commit ac36147. Those pieces connect what I worked on in the earlier version to the React delivery. Codex completed the final React implementation and tested the report and account flows.
 
 For the presentation, I want to follow one report from the React form through the Express route to MongoDB. The part to explain clearly is why the map shows one pin while the database keeps both people's descriptions as separate reports.
-
-**Personal detail to add:** Describe a specific choice you made in the first migration commit, what you learned from it, and any part of the final build you reviewed with Emiliano.
