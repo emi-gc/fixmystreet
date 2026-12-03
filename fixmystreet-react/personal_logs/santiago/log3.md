@@ -14,7 +14,9 @@ For the final delivery we split the project into three parts. Ian took the front
 I cleaned up the server layer so it's easier to read and present, with Claude's help (recorded in the prompt log):
 
 - `session.js`: sign-in, save and logout each repeated the same callback wrapper. I replaced the three copies with one `callSession` helper built on `util.promisify`.
-- `index.js`: I moved the environment checks into `readConfig`, so `startServer` only shows the startup order.
+- `config.js`: I moved the environment checks out of `index.js` into `readConfig`, so `startServer` only shows the startup order, and added `config.test.js` to test them. Before this, nothing tested them.
+- `app.js`: I moved the helmet setup into `createSecurityHeaders`, so `createApp` reads as the list of steps a request goes through.
+- `race-demo.js` (`npm run demo:race`): sends several reports of the same pothole at once and shows they share one pin. I use it in the presentation.
 - `pins.js`: I rewrote the `writePins` comment so it explains the race condition and the write lock in two lines.
 
 I checked each change: sign-in still rotates the session ID, logout clears the session, the server still refuses a short secret, and the tests pass.
